@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { canEncodeVideo } from "mediabunny";
 import { TransitionTopIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -110,6 +111,23 @@ function ExportPopover({
 	const [shouldIncludeAudio, setShouldIncludeAudio] = useState<boolean>(
 		DEFAULT_EXPORT_OPTIONS.includeAudio ?? true,
 	);
+	// Dopame migration: the acde runtime on macOS encodes only H.264/HEVC (VideoToolbox), so a WebM (VP9) export
+	// started and then failed with "encoder configuration … is not supported". Ask the platform up front and
+	// offer WebM only where VP9 can be encoded (feature detection, so browsers without VP9 benefit too).
+	const [isWebmSupported, setIsWebmSupported] = useState<boolean | null>(null);
+	useEffect(() => {
+		let alive = true;
+		canEncodeVideo("vp9").then(
+			(supported) => alive && setIsWebmSupported(supported),
+			() => alive && setIsWebmSupported(false),
+		);
+		return () => {
+			alive = false;
+		};
+	}, []);
+	useEffect(() => {
+		if (isWebmSupported === false && format === "webm") setFormat("mp4");
+	}, [isWebmSupported, format]);
 
 	const handleExport = async () => {
 		if (!activeProject) return;
@@ -187,9 +205,17 @@ function ExportPopover({
 													</Label>
 												</div>
 												<div className="flex items-center space-x-2">
-													<RadioGroupItem value="webm" id="webm" />
-													<Label htmlFor="webm">
+													<RadioGroupItem
+														value="webm"
+														id="webm"
+														disabled={isWebmSupported === false}
+													/>
+													<Label
+														htmlFor="webm"
+														className={cn(isWebmSupported === false && "opacity-50")}
+													>
 														WebM (VP9) - Smaller file size
+														{isWebmSupported === false && " (not available on this system)"}
 													</Label>
 												</div>
 											</RadioGroup>
