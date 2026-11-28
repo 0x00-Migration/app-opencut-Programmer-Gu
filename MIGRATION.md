@@ -10,7 +10,7 @@
 
 ## 现状（2026-11-28）
 
-运行时为 libacde-next `7122fb1` + acdev-next `093ccee`（GitHub main），宿主机为 macOS arm64。下表每一行都由 `e2e/` 里的测试在完整应用中点出来，并在 Chrome 158 里用同一构建对照（`e2e/chrome-baseline.ts` 或同样的 CDP 脚本）。
+运行时为 libacde-next `7122fb1` + acdev-next `093ccee`（11-27 的各行）或 `0b590d6`（11-28 新增的各行），都是 GitHub main，宿主机为 macOS arm64。下表每一行都由 `e2e/` 里的测试在完整应用中点出来，并在 Chrome 158 里用同一构建对照（`e2e/chrome-baseline.ts` 或同样的 CDP 脚本）。
 
 | 功能 | 结果 | 怎么验证的 |
 |---|---|---|
@@ -59,8 +59,8 @@
 | 不允许从外部主机 import ES 模块，onnxruntime 的 wasm 胶水从 jsdelivr 加载失败 | postinstall 把这两个文件复制到 `public/ort/`，Worker 从本应用加载 | `scripts/copy-ort-assets.mjs`、`worker.ts` |
 | `AudioContext` 忽略 `sampleRate`，字幕音频是 48 kHz 却当 16 kHz 用（“(Gibberish)”） | 采样率不对时改用 `OfflineAudioContext` 重新解码 | `src/media/audio.ts` |
 | 运行时在 macOS 上只能编码 H.264/HEVC，选 WebM 导出会在中途失败（`vp09… is not supported`） | 打开导出面板时用 mediabunny 的 `canEncodeVideo("vp9")` 检测；不支持时 WebM 选项置灰并注明，已选的 WebM 退回 MP4（特性检测，浏览器同样受益） | `src/components/editor/export-button.tsx` |
-| 跨源样式表里的 `@font-face`（Google Fonts 的 `<link>`）不用于绘制文字：`document.fonts` 报 “loaded”，画布和 DOM 却仍用后备字体；用 `FontFace` API 加入的字体可以用 | 读同一份 CSS，逐条 `@font-face` 用 `FontFace` 加载并加入 `document.fonts`。Google 给运行时的 user agent 返回整份 TTF（Lobster 392 KB，Chrome 拿到 17 KB 的 woff2 子集），所以选字体要等 7–11 s | `src/fonts/google-fonts.ts` |
-| 不能解码 AVIF，字体选择器的预览图（当作 CSS mask 的 AVIF 精灵图）是空白 | 附带 WebP 版精灵图（`scripts/convert-font-sprites.sh` 生成：白色 + AVIF 的 alpha，无损），运行时里用它 | `src/fonts/sprite-url.ts`、`public/fonts/*.webp` |
+| 样式表里 `@font-face` 的字体不用于画布文字（同源也不用），跨源的（Google Fonts 的 `<link>`）连 DOM 文字也不用：`document.fonts` 报 “loaded”，却仍用后备字体；用 `FontFace` API 加入的字体两边都用（工作区探针 P25） | 读同一份 CSS，逐条 `@font-face` 用 `FontFace` 加载并加入 `document.fonts`。Google 给运行时的 user agent 返回整份 TTF（Lobster 392 KB，Chrome 拿到 17 KB 的 woff2 子集），所以选字体要等 7–11 s | `src/fonts/google-fonts.ts` |
+| 不能解码 AVIF（探针 P26），字体选择器的预览图（当作 CSS mask 的 AVIF 精灵图）是空白 | 附带 WebP 版精灵图（`scripts/convert-font-sprites.sh` 生成：白色 + AVIF 的 alpha，无损），运行时里用它 | `src/fonts/sprite-url.ts`、`public/fonts/*.webp` |
 | **上游 bug**：特效图层的帧描述字段名与合成器不一致，加特效后每一帧都报错（Chrome 也一样） | 同时发送合成器读取的 `effect_pass_groups` | `src/services/renderer/compositor/` |
 
 ## 构建
