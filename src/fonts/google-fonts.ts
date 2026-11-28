@@ -1,10 +1,10 @@
 import type { FontAtlas } from "@/fonts/types";
 import { SYSTEM_FONTS } from "@/fonts/system-fonts";
 import { isAcdeRuntime } from "@/utils/acde-runtime";
+import { getFontChunkUrl } from "@/fonts/sprite-url";
 
 const GOOGLE_FONTS_CSS = "https://fonts.googleapis.com/css2";
 const FONT_ATLAS_PATH = "/fonts/font-atlas.json";
-const FONT_CHUNK_PATH_PREFIX = "/fonts/font-chunk-";
 
 const fullLoaded = new Set<string>();
 
@@ -49,7 +49,7 @@ function preloadChunkImages({ atlas }: { atlas: FontAtlas }): void {
 	for (let i = 0; i <= maxChunk; i++) {
 		// hint browser to preload chunk images without blocking
 		const img = new Image();
-		img.src = `${FONT_CHUNK_PATH_PREFIX}${i}.avif`;
+		img.src = getFontChunkUrl({ chunk: i });
 	}
 }
 
