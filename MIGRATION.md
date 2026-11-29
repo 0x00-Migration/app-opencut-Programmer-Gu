@@ -22,7 +22,7 @@
 | 导出 MP4 并保存到用户选的位置 | 可以 | `full`：1280×720 H.264 30 fps + AAC，3.07 s，帧颜色与源一致，音量 −21.2 dB（源 −21.1 dB） |
 | 导出 WebM（VP9） | 选项置灰，注明 “not available on this system” | `sweep`：运行时在 macOS 上只能编码 H.264/HEVC；Chrome 能编码 VP9，选项照常可用 |
 | 蒙版（椭圆、删除、文字蒙版） | 可以 | `advanced`：椭圆让四角变黑，删除后画面复原 |
-| 字体选择器、Google 字体 | 可以 | `advanced`：预览图正常显示；选 Lobster 后文字蒙版和画布文字都用 Lobster（约 7–11 s，见下表） |
+| 字体选择器、Google 字体 | 可以 | `advanced`：预览图正常显示；选 Lobster 后文字蒙版和画布文字都用 Lobster（约 7–11 s，见下表）。`font-export`：导出视频第 0 帧的文字轮廓与预览完全一致（IoU 1.000），与 Arial 版明显不同（0.398） |
 | 关键帧 | 可以 | `advanced`：position x 的关键帧开关打开 |
 | 项目保存，重启后重新打开 | 可以 | `scripts/check-persistence.sh`：新进程里时间线、素材（OPFS）、预览都和重启前一样 |
 | 文字元素的 Font Family 输入框 | 和 Chrome 一样改不了（只留下最后一个键） | Chrome 158 同样：上游行为 |
@@ -87,6 +87,7 @@ CI（组织模板，acdev 0.1.3）跑的就是这三步。CI 运行记录见仓�
 | `e2e/extras.e2e.ts` | 贴纸、保存快照、音效面板 |
 | `e2e/sweep.e2e.ts` | MP3 / WebM / SRT 导入，分割与撤销重做，导出格式 |
 | `e2e/advanced.e2e.ts` | 蒙版、字体选择器与 Google 字体、关键帧（`--timeout 300000`） |
+| `e2e/font-export.e2e.ts` | 文字蒙版分别用 Arial、Lobster 导出，并存下当时的预览帧，用 ffmpeg 对比文字轮廓（`--timeout 300000`） |
 | `scripts/check-persistence.sh` | 重启后项目还在。`acdev test` 的会话只在内存里存网页存储，连刷新都会清空，所以这项用两个 `acdev dev --headless` 会话检查；会在本机的 acde 网页存储里留下一个项目 |
 | `e2e/opencut.e2e.ts`、`e2e/import.e2e.ts` | 早期的冒烟测试 |
 | `e2e/chrome-baseline.ts` | 在 Chrome 里跑同一流程，作对照（`bun e2e/chrome-baseline.ts`，需要先 `acdev build`） |
