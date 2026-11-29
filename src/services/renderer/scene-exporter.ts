@@ -19,6 +19,7 @@ import { frameRateToFloat } from "@/fps/utils";
 import type { RootNode } from "./nodes/root-node";
 import type { ExportFormat, ExportQuality } from "@/export";
 import { CanvasRenderer } from "./canvas-renderer";
+import { isAcdeRuntime } from "@/utils/acde-runtime";
 
 type ExportParams = {
 	width: number;
@@ -144,6 +145,10 @@ export class SceneExporter extends EventEmitter<SceneExporterEvents> {
 			const timeTicks = i * ticksPerFrame;
 			const timeSeconds = mediaTimeToSeconds({ time: timeTicks });
 			await this.renderer.render({ node: rootNode, time: timeTicks });
+			// Dopame migration: in the acde runtime a WebGPU canvas read in the same task as rendering gives the frame
+			// presented before (workspace probe P29), so every exported frame showed the previous one and the start
+			// repeated frame 0. Hand the canvas over in the next task there, as renderToCanvas does. See MIGRATION.md.
+			if (isAcdeRuntime()) await new Promise((resolve) => setTimeout(resolve, 0));
 			await videoSource.add(timeSeconds, 1 / fpsFloat);
 
 			this.emit("progress", i / frameCount);
