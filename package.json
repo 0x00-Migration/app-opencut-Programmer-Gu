@@ -102,6 +102,6 @@
     "tailwindcss": "4.2.4",
     "typescript": "5.9.3",
     "wrangler": "4.85.0",
-    "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"
+    "@acde/api": "file:./.acde-sdk"
   }
 }
